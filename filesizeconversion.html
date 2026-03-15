@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TANCET File Converter</title>
+
+<style>
+body{
+font-family: Arial;
+background:#f2f2f2;
+text-align:center;
+padding:40px;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:10px;
+width:420px;
+margin:auto;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+border:none;
+background:#007BFF;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.section{
+margin-bottom:25px;
+border-bottom:1px solid #ddd;
+padding-bottom:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>TANCET File Converter</h2>
+
+<!-- PHOTO -->
+<div class="section">
+<h3>Upload Photo</h3>
+<input type="file" id="photoUpload" accept="image/*"><br>
+<button onclick="convertPhoto()">Convert Photo</button><br>
+<a id="photoDownload"></a>
+</div>
+
+<!-- SIGNATURE -->
+<div class="section">
+<h3>Upload Signature</h3>
+<input type="file" id="signUpload" accept="image/*"><br>
+<button onclick="convertSignature()">Convert Signature</button><br>
+<a id="signDownload"></a>
+</div>
+
+<!-- PDF -->
+<div class="section">
+<h3>Upload Community Certificate (PDF)</h3>
+<input type="file" id="pdfUpload" accept="application/pdf"><br>
+<button onclick="checkPDF()">Check / Download PDF</button><br>
+<a id="pdfDownload"></a>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+</div>
+
+<script>
+
+function convertImage(file,width,height,quality,downloadId,filename){
+
+if(!file){
+alert("Upload image first");
+return;
+}
+
+let img=new Image();
+let reader=new FileReader();
+
+reader.onload=function(e){
+img.src=e.target.result;
+}
+
+img.onload=function(){
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+
+canvas.width=width;
+canvas.height=height;
+
+ctx.drawImage(img,0,0,width,height);
+
+let data=canvas.toDataURL("image/jpeg",quality);
+
+let link=document.getElementById(downloadId);
+link.href=data;
+link.download=filename;
+link.innerHTML="Download "+filename;
+link.style.display="block";
+}
+
+reader.readAsDataURL(file);
+
+}
+
+function convertPhoto(){
+
+let file=document.getElementById("photoUpload").files[0];
+convertImage(file,200,300,0.7,"photoDownload","photo.jpg");
+
+}
+
+function convertSignature(){
+
+let file=document.getElementById("signUpload").files[0];
+convertImage(file,200,70,0.7,"signDownload","signature.jpg");
+
+}
+
+function checkPDF(){
+
+let file=document.getElementById("pdfUpload").files[0];
+
+if(!file){
+alert("Upload PDF first");
+return;
+}
+
+let sizeMB=file.size/(1024*1024);
+
+if(sizeMB>1){
+alert("PDF is larger than 1 MB. Please compress it.");
+return;
+}
+
+let link=document.getElementById("pdfDownload");
+link.href=URL.createObjectURL(file);
+link.download="community_certificate.pdf";
+link.innerHTML="Download PDF";
+link.style.display="block";
+
+alert("PDF size is valid: "+sizeMB.toFixed(2)+" MB");
+
+}
+
+</script>
+
+</body>
+</html>
